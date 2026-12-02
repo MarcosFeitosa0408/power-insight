@@ -623,6 +623,7 @@ const upload = document.getElementById('upload');
 upload.addEventListener('change', (e) => {
 
   const file = e.target.files[0];
+  if (!file) return;
 
   const reader = new FileReader();
 
@@ -654,6 +655,11 @@ upload.addEventListener('change', (e) => {
       );
 
     });
+
+    if (!json.length) {
+      document.getElementById('aiMeaning').textContent = 'A planilha não contém registros para análise. Os indicadores anteriores foram mantidos.';
+      return;
+    }
 
     generateCharts(json);
 
@@ -811,10 +817,10 @@ document.getElementById('lucroChart'),
 
   const melhorItem = labels[values.indexOf(maiorValor)];
 
-document.getElementById('aiMeaning').innerHTML = `
+document.getElementById('aiMeaning').textContent = `
 
 A Inteligência Artificial identificou que
-<strong>${melhorItem}</strong>
+${melhorItem}
 apresenta o maior desempenho do período analisado.
 
 A linha analítica demonstra tendência de crescimento
