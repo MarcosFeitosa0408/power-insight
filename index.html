@@ -341,7 +341,7 @@
             </h2>
 
             <p class="text-slate-400 mt-2">
-              Análise inteligente de desempenho
+              Análise demonstrativa de desempenho
             </p>
 
           </div>
@@ -353,7 +353,7 @@
             </h3>
 
             <p class="text-slate-400">
-              Crescimento mensal
+              Crescimento mensal (exemplo)
             </p>
 
           </div>
@@ -387,7 +387,7 @@
           <div class="glass p-6 rounded-2xl text-center">
 
             <h4 class="text-slate-400 text-sm">
-              Receita Mensal
+              Receita Mensal (exemplo)
             </h4>
 
             <p class="text-2xl font-black text-cyan-400 mt-2">
@@ -399,7 +399,7 @@
           <div class="glass p-6 rounded-2xl text-center">
 
             <h4 class="text-slate-400 text-sm">
-              Novos Clientes
+              Novos Clientes (exemplo)
             </h4>
 
             <p class="text-2xl font-black text-blue-400 mt-2">
@@ -411,7 +411,7 @@
           <div class="glass p-6 rounded-2xl text-center">
 
             <h4 class="text-slate-400 text-sm">
-              Conversão
+              Conversão (exemplo)
             </h4>
 
             <p class="text-2xl font-black text-green-400 mt-2">
@@ -802,8 +802,8 @@ document.getElementById('lucroChart'),
   data:{
     labels,
     datasets:[{
-      label:'Lucro',
-      data: values.map(v => v * 0.35),
+      label:'Lucro não informado',
+      data: values.map(() => null),
       backgroundColor:'#22c55e'
     }]
   }
@@ -836,10 +836,10 @@ e comportamento estratégico dos dados processados automaticamente.
   values.length;
 
   document.getElementById('totalClientes').innerText =
-  Math.floor(values.length * 2.3);  
+  'Não informado';  
 
   document.getElementById('crescimentoTotal').innerText =
-  `+${Math.floor(Math.random() * 35)}%`;
+  'Não informado';
 
 }
   
