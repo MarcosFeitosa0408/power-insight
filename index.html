@@ -275,7 +275,7 @@
       <div class="glass p-6 rounded-3xl text-center hover:scale-105 transition duration-300 hover:shadow-[0_0_30px_rgba(37,99,235,0.8)]">
 
         <p class="text-slate-400">
-          Vendas
+          Registros importados
         </p>
 
       
@@ -637,8 +637,8 @@ upload.addEventListener('change', (e) => {
 
     let json = XLSX.utils.sheet_to_json(sheet, {
 
-      raw: false,
-      defval: 0
+      raw: true,
+      defval: null
 
     });
 
@@ -675,7 +675,7 @@ console.log(data);
   
 console.log(JSON.stringify(data[0], null, 2));
 
-const colunas = Object.keys(data[0]);
+const colunas = [...new Set(data.flatMap(item => Object.keys(item)))];
 
 console.log("COLUNAS:", colunas);
 
@@ -730,8 +730,17 @@ if(lucroChart) lucroChart.destroy();
 
 const labels = [];
 const values = [];
-const receitas = [];
-
+// O total financeiro usa a base completa, não a amostra dos gráficos.
+const valoresReceita = colunaReceita ? data.map(item => {
+  const valor = item[colunaReceita];
+  if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
+  if (typeof valor !== 'string' || !/^[+-]?\d+(?:\.\d+)?$/.test(valor.trim())) return null;
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : null;
+}) : [];
+const totalReceita = valoresReceita.length && valoresReceita.every(v => v !== null)
+  ? valoresReceita.reduce((a, b) => a + b, 0) : null;
+const totalRegistros = data.length;
 data = data.slice(0, 20);
 
 
@@ -742,7 +751,6 @@ data.forEach(item => {
 const valor =
 Number(item[colunaNumero]) || 0;
   values.push(valor);
-  receitas.push(valor);
 
   console.log(
     item["Rótulos de Linha"],
@@ -811,7 +819,7 @@ document.getElementById('lucroChart'),
 
     // KPI AUTOMÁTICO
   
-  const totalReceita = receitas.reduce((a, b) => a + b, 0);
+
   
   const maiorValor = Math.max(...values);
 
@@ -830,10 +838,12 @@ e comportamento estratégico dos dados processados automaticamente.
 
 
    document.getElementById('receitaTotal').innerText =
-  `R$ ${totalReceita.toLocaleString('pt-BR')}`;
+  totalReceita !== null && Number.isFinite(totalReceita)
+    ? totalReceita.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    : 'Não informado';
 
   document.getElementById('totalVendas').innerText =
-  values.length;
+  totalRegistros;
 
   document.getElementById('totalClientes').innerText =
   'Não informado';  
