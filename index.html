@@ -275,7 +275,7 @@
       <div class="glass p-6 rounded-3xl text-center hover:scale-105 transition duration-300 hover:shadow-[0_0_30px_rgba(37,99,235,0.8)]">
 
         <p class="text-slate-400">
-          Vendas
+          Registros importados
         </p>
 
       
@@ -341,7 +341,7 @@
             </h2>
 
             <p class="text-slate-400 mt-2">
-              Análise inteligente de desempenho
+              Análise demonstrativa de desempenho
             </p>
 
           </div>
@@ -353,7 +353,7 @@
             </h3>
 
             <p class="text-slate-400">
-              Crescimento mensal
+              Crescimento mensal (exemplo)
             </p>
 
           </div>
@@ -387,7 +387,7 @@
           <div class="glass p-6 rounded-2xl text-center">
 
             <h4 class="text-slate-400 text-sm">
-              Receita Mensal
+              Receita Mensal (exemplo)
             </h4>
 
             <p class="text-2xl font-black text-cyan-400 mt-2">
@@ -399,7 +399,7 @@
           <div class="glass p-6 rounded-2xl text-center">
 
             <h4 class="text-slate-400 text-sm">
-              Novos Clientes
+              Novos Clientes (exemplo)
             </h4>
 
             <p class="text-2xl font-black text-blue-400 mt-2">
@@ -411,7 +411,7 @@
           <div class="glass p-6 rounded-2xl text-center">
 
             <h4 class="text-slate-400 text-sm">
-              Conversão
+              Conversão (exemplo)
             </h4>
 
             <p class="text-2xl font-black text-green-400 mt-2">
@@ -623,6 +623,7 @@ const upload = document.getElementById('upload');
 upload.addEventListener('change', (e) => {
 
   const file = e.target.files[0];
+  if (!file) return;
 
   const reader = new FileReader();
 
@@ -636,8 +637,8 @@ upload.addEventListener('change', (e) => {
 
     let json = XLSX.utils.sheet_to_json(sheet, {
 
-      raw: false,
-      defval: 0
+      raw: true,
+      defval: null
 
     });
 
@@ -655,6 +656,11 @@ upload.addEventListener('change', (e) => {
 
     });
 
+    if (!json.length) {
+      document.getElementById('aiMeaning').textContent = 'A planilha não contém registros para análise. Os indicadores anteriores foram mantidos.';
+      return;
+    }
+
     generateCharts(json);
 
   };
@@ -669,7 +675,7 @@ console.log(data);
   
 console.log(JSON.stringify(data[0], null, 2));
 
-const colunas = Object.keys(data[0]);
+const colunas = [...new Set(data.flatMap(item => Object.keys(item)))];
 
 console.log("COLUNAS:", colunas);
 
@@ -724,8 +730,17 @@ if(lucroChart) lucroChart.destroy();
 
 const labels = [];
 const values = [];
-const receitas = [];
-
+// O total financeiro usa a base completa, não a amostra dos gráficos.
+const valoresReceita = colunaReceita ? data.map(item => {
+  const valor = item[colunaReceita];
+  if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
+  if (typeof valor !== 'string' || !/^[+-]?\d+(?:\.\d+)?$/.test(valor.trim())) return null;
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : null;
+}) : [];
+const totalReceita = valoresReceita.length && valoresReceita.every(v => v !== null)
+  ? valoresReceita.reduce((a, b) => a + b, 0) : null;
+const totalRegistros = data.length;
 data = data.slice(0, 20);
 
 
@@ -736,7 +751,6 @@ data.forEach(item => {
 const valor =
 Number(item[colunaNumero]) || 0;
   values.push(valor);
-  receitas.push(valor);
 
   console.log(
     item["Rótulos de Linha"],
@@ -796,8 +810,8 @@ document.getElementById('lucroChart'),
   data:{
     labels,
     datasets:[{
-      label:'Lucro',
-      data: values.map(v => v * 0.35),
+      label:'Lucro não informado',
+      data: values.map(() => null),
       backgroundColor:'#22c55e'
     }]
   }
@@ -805,16 +819,16 @@ document.getElementById('lucroChart'),
 
     // KPI AUTOMÁTICO
   
-  const totalReceita = receitas.reduce((a, b) => a + b, 0);
+
   
   const maiorValor = Math.max(...values);
 
   const melhorItem = labels[values.indexOf(maiorValor)];
 
-document.getElementById('aiMeaning').innerHTML = `
+document.getElementById('aiMeaning').textContent = `
 
 A Inteligência Artificial identificou que
-<strong>${melhorItem}</strong>
+${melhorItem}
 apresenta o maior desempenho do período analisado.
 
 A linha analítica demonstra tendência de crescimento
@@ -824,16 +838,18 @@ e comportamento estratégico dos dados processados automaticamente.
 
 
    document.getElementById('receitaTotal').innerText =
-  `R$ ${totalReceita.toLocaleString('pt-BR')}`;
+  totalReceita !== null && Number.isFinite(totalReceita)
+    ? totalReceita.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    : 'Não informado';
 
   document.getElementById('totalVendas').innerText =
-  values.length;
+  totalRegistros;
 
   document.getElementById('totalClientes').innerText =
-  Math.floor(values.length * 2.3);  
+  'Não informado';  
 
   document.getElementById('crescimentoTotal').innerText =
-  `+${Math.floor(Math.random() * 35)}%`;
+  'Não informado';
 
 }
   
