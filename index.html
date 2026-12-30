@@ -456,8 +456,8 @@
               </h4>
 
               <p class="text-slate-300 leading-relaxed">
-                Demonstra crescimento, tendência e comportamento
-                estratégico dos dados ao longo do tempo.
+                Exibe valores na ordem dos registros apresentados.
+                Não representa necessariamente uma série temporal.
               </p>
 
             </div>
@@ -465,12 +465,11 @@
             <div>
 
               <h4 class="font-bold text-green-400 mb-2">
-                🤖 Inteligência Artificial
+                Resumo da importação
               </h4>
 
               <p id="aiMeaning" class="text-slate-300 leading-relaxed">
-                A IA identificará automaticamente padrões,
-                crescimento e oscilações relevantes.
+                Importe uma planilha para visualizar um resumo dos registros.
               </p>
 
             </div>
@@ -795,7 +794,7 @@ document.getElementById('tendenciaChart'),
   data:{
     labels,
     datasets:[{
-      label:'Tendência',
+      label:'Valores por registro',
       data: values,
       borderColor:'#1e3a8a',
       tension:0.4
@@ -821,20 +820,8 @@ document.getElementById('lucroChart'),
   
 
   
-  const maiorValor = Math.max(...values);
-
-  const melhorItem = labels[values.indexOf(maiorValor)];
-
-document.getElementById('aiMeaning').textContent = `
-
-A Inteligência Artificial identificou que
-${melhorItem}
-apresenta o maior desempenho do período analisado.
-
-A linha analítica demonstra tendência de crescimento
-e comportamento estratégico dos dados processados automaticamente.
-
-`;
+  document.getElementById('aiMeaning').textContent =
+    `Base com ${totalRegistros} registros. Os gráficos exibem até 20 registros na ordem da planilha. Crescimento e desempenho por período não foram calculados.`;
 
 
    document.getElementById('receitaTotal').innerText =
