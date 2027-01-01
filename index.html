@@ -670,13 +670,13 @@ upload.addEventListener('change', (e) => {
 
 function generateCharts(data){
 
-console.log(data);
+
   
-console.log(JSON.stringify(data[0], null, 2));
+
 
 const colunas = [...new Set(data.flatMap(item => Object.keys(item)))];
 
-console.log("COLUNAS:", colunas);
+
 
  const colunaReceita =
   colunas.find(c =>
@@ -715,8 +715,8 @@ const colunaNumero = colunas.find(coluna => {
 
 });
 
-console.log("COLUNA TEXTO:", colunaTexto);
-console.log("COLUNA NUMERO:", colunaNumero);
+
+
   
 // DESTRUIR GRÁFICOS ANTIGOS
 
@@ -751,15 +751,12 @@ const valor =
 Number(item[colunaNumero]) || 0;
   values.push(valor);
 
-  console.log(
-    item["Rótulos de Linha"],
-    valor
-  );
+
 
 });
 
-console.log("LABELS =", JSON.stringify(labels));
-console.log("VALUES =", JSON.stringify(values));
+
+
   
 receitaChart = new Chart(
 document.getElementById('receitaChart'),
